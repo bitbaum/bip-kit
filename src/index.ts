@@ -31,6 +31,7 @@ export {
   absolutizeLinks,
   shareLinks,
   defaultShareLinkLabels,
+  defaultShareLinkNames,
 } from "./share.js";
 export type {
   SharedArticle,

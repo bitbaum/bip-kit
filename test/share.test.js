@@ -67,7 +67,7 @@ test("crossPostUrl encodes the article URL and the optional project", () => {
 
 // ── shareLinks ────────────────────────────────────────────────────────
 
-import { shareLinks, defaultShareLinkLabels } from "../dist/index.js";
+import { shareLinks, defaultShareLinkLabels, defaultShareLinkNames } from "../dist/index.js";
 
 const tricky = {
   url: "https://solon.example/blog/a&b?x=1&y=2#part",
@@ -136,4 +136,22 @@ test("shareLinks takes the app's labels and rejects a relative url", () => {
   assert.equal(links[0].label, "Auf X teilen");
   assert.equal(links[1].label, "Share on LinkedIn");
   assert.throws(() => shareLinks({ url: "/blog/p", title: "T" }), /absolute URL/);
+});
+
+test("shareLinks names each service, and takes the app's names and text", () => {
+  const links = shareLinks({
+    url: "https://s.example/p",
+    title: "Title",
+    text: "Title — one line",
+    names: { email: "E-Mail" },
+  });
+  for (const link of links) {
+    if (link.id !== "email") assert.equal(link.name, defaultShareLinkNames[link.id]);
+  }
+  assert.equal(links.find((l) => l.id === "email").name, "E-Mail");
+  const by = Object.fromEntries(links.map((l) => [l.id, new URL(l.href)]));
+  assert.equal(by.x.searchParams.get("text"), "Title — one line");
+  assert.equal(by.whatsapp.searchParams.get("text"), "Title — one line https://s.example/p");
+  assert.equal(by.hackernews.searchParams.get("t"), "Title");
+  assert.equal(by.email.searchParams.get("subject"), "Title");
 });
