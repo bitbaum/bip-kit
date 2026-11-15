@@ -1476,9 +1476,12 @@
 
 /* ── Share row ──────────────────────────────────────────────────────── */
 
-/* Many choices → one line that scrolls sideways, never pills that wrap
-   (fleet AGENTS.md, "One shape per kind"). Lists restate list-style because
-   consumer resets remove it anyway; here it is "none" on purpose. */
+/* Every way to share in view at once: a grid of equal tiles, an icon over a
+   short name. One shape for every target, at least 44px, none cut off at the
+   edge — a sideways strip of pills hid half the services on a phone (seen at
+   390px on orangecat.ch, 2026-11-15). Four to a row on a phone, more on a wide
+   column. Lists restate list-style because consumer resets remove it anyway;
+   here it is "none" on purpose. */
 .bp-share {
   margin-block: var(--bp-flow);
 }
@@ -1490,39 +1493,67 @@
 }
 
 .bp-share-list {
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(4.75rem, 100%), 1fr));
+  grid-auto-rows: 1fr;
   gap: 0.5rem;
   margin: 0;
-  padding: 0 0 0.25rem;
+  padding: 0;
   list-style-type: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
 }
 
 .bp-share-list > li {
-  flex: none;
+  display: flex;
+  min-width: 0;
   margin: 0;
 }
 
 .bp-share-action {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 44px;
+  /* Top-aligned: icons in a row stay on one line when a name takes two. */
+  justify-content: flex-start;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 44px;
-  padding: 0 0.9rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 0.25rem 0.5rem;
   border: 1px solid var(--bp-border);
   border-radius: var(--bp-radius-sm);
   background: var(--bp-bg);
   color: var(--bp-fg);
   font: inherit;
-  font-size: 0.9375rem;
-  line-height: 1;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   cursor: pointer;
+}
+
+.bp-share-icon {
+  display: flex;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bp-share-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* A name wraps between words (two lines at most), never mid-word. */
+.bp-share-label {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .bp-share-action:hover {

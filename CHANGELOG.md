@@ -7,6 +7,29 @@ Same code, same version, same repository; the package now lives under the
 `@bitbaum/bip-kit` and import from it (`bip-kit` stays installable and is deprecated
 once no adopter uses it). No API changed.
 
+## 0.10.0 — 2026-11-15
+
+- `ShareRow` is a grid of equal tiles — an icon over the service's short name —
+  instead of one line of text pills that scrolls sideways. On orangecat.ch at
+  390px the strip showed two and a half pills, cut off at both edges ("Shar",
+  "n"), and X, Bluesky, Hacker News, WhatsApp, Telegram and Email were found
+  only by scrolling sideways. Now every target is in view: four tiles to a row
+  on a phone, more on a wide column, each at least 44px and the same height as
+  its row. The cross-post is the first tile and stays the one primary (inverted)
+  action. Each service tile shows its name ("X", "Hacker News") and keeps the
+  verb ("Share on X") as its accessible name and tooltip. Glyphs are drawn in
+  `currentColor`; no brand colour, no new dependency.
+- `text` (on `ShareRow` and `shareLinks`): the words a post carries beside the
+  link on X, Bluesky, WhatsApp and Telegram, as a person would write them
+  (e.g. a title and one line). Defaults to `title`; Hacker News and the email
+  subject keep `title`. The device share sheet gets it too.
+- `ShareLink.name` and `defaultShareLinkNames`: each service's short name.
+  Translate with `linkNames` on `ShareRow` (or `names` on `shareLinks`).
+- `crossPost.icon` replaces the cross-post tile's glyph (a repost arrow by default).
+- Consumers: nothing to change. A host that styled `.bp-share-action` as a
+  one-line pill (`white-space: nowrap`, a fixed height) should drop that; the
+  tile's height comes from its icon and label.
+
 ## 0.9.1 — 2026-11-13
 
 - Exported components declare `JSX.Element` (async: `Promise<JSX.Element>`),

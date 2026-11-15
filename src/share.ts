@@ -88,10 +88,14 @@ export function crossPostUrl(composerUrl: string, articleUrl: string, project?: 
 export type ShareLinkId =
   "x" | "linkedin" | "bluesky" | "hackernews" | "whatsapp" | "telegram" | "email";
 
-/** One way to spread a post: a stable id, a verb for the button, the link. */
+/**
+ * One way to spread a post: a stable id, a verb for the button (its accessible
+ * name), the service's own short name (what a tile shows), the link.
+ */
 export interface ShareLink {
   id: ShareLinkId;
   label: string;
+  name: string;
   href: string;
 }
 
@@ -101,8 +105,16 @@ export interface ShareTarget {
   title: string;
   /** A sentence or two; used where a service carries more than a title (email). */
   summary?: string;
+  /**
+   * The words a post carries beside the link on X, Bluesky, WhatsApp and
+   * Telegram, as a person would write them (e.g. the title and one line).
+   * Defaults to `title`. Hacker News and the email subject always take `title`.
+   */
+  text?: string;
   /** Replace any label, e.g. for another language. Unset ids keep the English verb. */
   labels?: Partial<Record<ShareLinkId, string>>;
+  /** Replace any service name, e.g. for another language. */
+  names?: Partial<Record<ShareLinkId, string>>;
 }
 
 /** The English verbs `shareLinks` uses when the app passes none. */
@@ -114,6 +126,17 @@ export const defaultShareLinkLabels: Record<ShareLinkId, string> = {
   whatsapp: "Send on WhatsApp",
   telegram: "Send on Telegram",
   email: "Email it",
+};
+
+/** Each service's own short name, what a share tile shows under its icon. */
+export const defaultShareLinkNames: Record<ShareLinkId, string> = {
+  x: "X",
+  linkedin: "LinkedIn",
+  bluesky: "Bluesky",
+  hackernews: "Hacker News",
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  email: "Email",
 };
 
 const enc = encodeURIComponent;
@@ -134,10 +157,11 @@ export function shareLinks(target: ShareTarget): ShareLink[] {
   }
   const title = target.title.trim();
   const summary = target.summary?.trim();
-  const withUrl = title ? `${title} ${url}` : url;
+  const text = target.text?.trim() || title;
+  const withUrl = text ? `${text} ${url}` : url;
   const hrefs: Record<ShareLinkId, string> = {
     // https://docs.x.com/x-for-websites/post-button/guides/web-intent
-    x: `https://x.com/intent/tweet?text=${enc(title)}&url=${enc(url)}`,
+    x: `https://x.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`,
     // https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/plugins/share-plugin
     // (takes only the URL; the card comes from the page's Open Graph tags)
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`,
@@ -148,14 +172,16 @@ export function shareLinks(target: ShareTarget): ShareLink[] {
     // https://www.whatsapp.com/faq/en/general/26000030 ("How to use click to chat": wa.me/?text=)
     whatsapp: `https://wa.me/?text=${enc(withUrl)}`,
     // https://core.telegram.org/widgets/share
-    telegram: `https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`,
+    telegram: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`,
     // https://www.rfc-editor.org/rfc/rfc6068 (mailto: spaces must be %20, never +)
     email: `mailto:?subject=${enc(title)}&body=${enc(summary ? `${summary}\n\n${url}` : url)}`,
   };
   const labels = { ...defaultShareLinkLabels, ...target.labels };
+  const names = { ...defaultShareLinkNames, ...target.names };
   return (Object.keys(defaultShareLinkLabels) as ShareLinkId[]).map((id) => ({
     id,
     label: labels[id],
+    name: names[id],
     href: hrefs[id],
   }));
 }

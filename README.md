@@ -507,11 +507,15 @@ import { ShareRow } from "@bitbaum/bip-kit/react";
 />;
 ```
 
-The cross-post is the row's one primary action. Many choices make one line that
-scrolls sideways; every target is at least 44px; "Share…" appears only where the
-browser offers `navigator.share`. `exclude={["hackernews"]}` drops a service,
-`labels` and `linkLabels` translate every word. Without React,
-`shareLinks({ url, title, summary? })` returns the same `{ id, label, href }[]`;
+The cross-post is the row's one primary action. Every choice is a tile of the
+same shape — an icon over a short name, at least 44px — in a grid that keeps
+them all in view (four to a row on a phone); "Share…" appears only where the
+browser offers `navigator.share`. `text` is what X, Bluesky, WhatsApp and
+Telegram put beside the link (default: `title`). `exclude={["hackernews"]}`
+drops a service; `labels`, `linkLabels` (each tile's verb, its accessible name)
+and `linkNames` (the name it shows) translate every word. Without React,
+`shareLinks({ url, title, summary?, text? })` returns the same
+`{ id, label, name, href }[]`;
 each href is the service's documented share or intent URL (sources in
 `src/share.ts`). Reddit is not in the list: it documents no share URL to cite.
 

@@ -238,16 +238,25 @@ test("every list the renderer emits states its markers, one way or the other", (
   }
 });
 
-test("the share row is one line that scrolls sideways, with 44px targets", () => {
+test("the share row is a grid of equal tiles, all in view, with 44px targets", () => {
   const list = ruleBody(".bp-share-list");
   assert.ok(list, ".bp-share-list rule not found");
-  assert.match(list, /flex-wrap:\s*nowrap/);
-  assert.match(list, /overflow-x:\s*auto/);
+  assert.match(list, /display:\s*grid/);
+  assert.match(list, /grid-template-columns:\s*repeat\(auto-fill/);
+  assert.match(list, /grid-auto-rows:\s*1fr/, "every tile in a row is the same height");
+  assert.doesNotMatch(list, /overflow-x/, "no sideways scroll hiding services");
+  assert.doesNotMatch(list, /nowrap/);
   assert.match(list, /list-style-type:\s*none/);
   const action = ruleBody(".bp-share-action");
   assert.ok(action, ".bp-share-action rule not found");
-  assert.match(action, /min-height:\s*44px/);
-  assert.match(action, /white-space:\s*nowrap/);
+  assert.match(action, /min-width:\s*44px/);
+  assert.match(action, /min-height:\s*4\.5rem/);
+  assert.match(action, /width:\s*100%/, "a tile fills its cell: one shape");
+  assert.doesNotMatch(action, /white-space:\s*nowrap/, "a long name wraps between words");
+  // Four tiles fit a 390px phone's sheet (358px of content) with their gaps.
+  const min = Number(list.match(/minmax\(min\(([\d.]+)rem/)[1]) * 16;
+  const gap = Number(list.match(/gap:\s*([\d.]+)rem/)[1]) * 16;
+  assert.ok(4 * min + 3 * gap <= 358, `four tiles need ${4 * min + 3 * gap}px`);
 });
 
 test("ink on a --bp-fg fill never comes from --bp-bg, which hosts may make transparent", () => {
