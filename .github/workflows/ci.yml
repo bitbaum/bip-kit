@@ -6,8 +6,13 @@ on:
   # so the sweep (or a human) must be able to start CI on main explicitly.
   workflow_dispatch: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.ref_name == github.event.repository.default_branch && github.sha || 'branch' }}
+  cancel-in-progress: true
+
 jobs:
   verify:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
