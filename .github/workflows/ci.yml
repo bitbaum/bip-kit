@@ -1,11 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
-  # Re-arm strand: a GITHUB_TOKEN merge does not trigger workflows on its own,
   # so the sweep (or a human) must be able to start CI on main explicitly.
   workflow_dispatch: {}
 
